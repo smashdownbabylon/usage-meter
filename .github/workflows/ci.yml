@@ -1,0 +1,15 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swiftc --version
+      - run: ./build.sh --no-install
+      - name: Check deployment target
+        run: |
+          otool -l build/UsageMeter.app/Contents/MacOS/UsageMeter | grep -A3 LC_BUILD_VERSION | grep -q 'minos 15.0'
+          plutil -extract LSMinimumSystemVersion raw build/UsageMeter.app/Contents/Info.plist | grep -qx 15.0
